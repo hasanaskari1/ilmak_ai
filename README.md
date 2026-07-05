@@ -213,6 +213,53 @@ bench --site demo.localhost run-tests --module ilmak_ai.tests.test_lesson_flow
 
 ---
 
+## Verified live run
+
+This app was installed and run end-to-end on a real Frappe v15 bench
+(macOS, Apple Silicon). The exact working setup:
+
+```bash
+# System deps (Homebrew)
+brew install mariadb redis python@3.12 uv
+brew services start mariadb
+brew services start redis
+npm install -g yarn
+
+# Point MariaDB at utf8mb4 (required by Frappe) then restart it
+#   -> /opt/homebrew/etc/my.cnf.d/frappe.cnf :
+#      [mysqld]
+#      character-set-client-handshake = FALSE
+#      character-set-server = utf8mb4
+#      collation-server = utf8mb4_unicode_ci
+#      [mysql]
+#      default-character-set = utf8mb4
+brew services restart mariadb
+
+# bench CLI (Frappe v15 needs Python 3.10–3.12; 3.12 used here)
+python3.12 -m venv ~/.bench-venv && ~/.bench-venv/bin/pip install frappe-bench
+export PATH="$HOME/.bench-venv/bin:/opt/homebrew/opt/mariadb/bin:$PATH"
+
+bench init --frappe-branch version-15 --python /opt/homebrew/bin/python3.12 frappe-bench
+cd frappe-bench
+bench new-site demo.localhost --db-root-password <root-pw> --admin-password admin123
+bench get-app /path/to/ilmak_ai
+bench --site demo.localhost install-app ilmak_ai
+bench build
+bench --site demo.localhost set-config allow_tests true   # only needed to run tests
+bench serve --port 8000     # or: bench start
+```
+
+### Test results (actually executed)
+
+| Check | Command | Result |
+| --- | --- | --- |
+| In-site end-to-end tests (2) | `bench --site demo.localhost run-tests --module ilmak_ai.tests.test_lesson_flow` | **PASS (2/2)** |
+| Standalone Mock provider tests (6) | `python -m unittest ilmak_ai.tests.test_mock_provider` | **PASS (6/6)** |
+| DocTypes created | live DB | `Lesson`, `AI Log`, `Ilmak AI Settings` |
+| Sample Lesson seeded on install | live DB | *Introduction to Photosynthesis* |
+| Live API call (console) | `ilmak_ai.api.generate_summary(...)` | Success; summary saved; AI Log created; HTML stripped |
+| Live API call over HTTP | `POST /api/method/ilmak_ai.api.generate_summary` (token auth) | `{"message":{"status":"Success","provider":"Mock", ...}}` |
+
 ## License
 
 MIT — see `license.txt`.
