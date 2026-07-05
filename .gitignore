@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.egg
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Secrets / local config — never commit API keys
+*.env
+.env
+site_config.json
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Node (only if a build step is added later)
+node_modules/

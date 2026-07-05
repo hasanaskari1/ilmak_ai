@@ -1,0 +1,19 @@
+[project]
+name = "ilmak_ai"
+authors = [
+    { name = "Ilmak AI Demo", email = "demo@example.com" }
+]
+description = "Ilmak AI – Mini MVP Technical Demo (end-to-end AI summary flow in Frappe)"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = [
+    # Frappe itself provides `requests`; no extra runtime deps are required.
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.module]
+name = "ilmak_ai"

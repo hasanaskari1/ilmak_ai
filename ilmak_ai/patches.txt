@@ -1,0 +1,2 @@
+# Patches added to this file will be executed sequentially on `bench migrate`.
+# No data patches are required for this Mini MVP.
